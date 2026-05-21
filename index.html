@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Go with the Flow — Jori van Lente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a3028;
+    --forest-mid: #234535;
+    --forest-light: #2d5944;
+    --sage: #7a9e8e;
+    --sage-light: #a8c5b5;
+    --sage-pale: #d4e6dd;
+    --cream: #f5f0e8;
+    --parchment: #ede6d6;
+    --ink: #1c1c1a;
+    --ink-soft: #3a3a36;
+    --gold: #b8965a;
+    --gold-light: #d4b07a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    background: var(--cream);
+    color: var(--ink);
+    font-size: 18px;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  /* ── NAVIGATION ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(26,48,40,0.97);
+    backdrop-filter: blur(8px);
+    padding: 0 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+  nav .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--sage-light);
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+  }
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2.5rem;
+  }
+  nav ul li a {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    text-decoration: none;
+    opacity: 0.75;
+    transition: opacity 0.2s;
+  }
+  nav ul li a:hover { opacity: 1; }
+
+  /* ── COVER ── */
+  .cover {
+    min-height: 100vh;
+    background: var(--forest);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+  }
+
+  .cover-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 9rem 4rem 6rem 6rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .cover-issue {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 2rem;
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 6vw, 7rem);
+    font-weight: 900;
+    color: var(--cream);
+    line-height: 0.95;
+    margin-bottom: 1.5rem;
+  }
+
+  .cover-title em {
+    display: block;
+    font-style: italic;
+    color: var(--sage-light);
+    font-size: 0.7em;
+  }
+
+  .cover-subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.4rem;
+    color: var(--sage-light);
+    margin-bottom: 3rem;
+    border-left: 2px solid var(--gold);
+    padding-left: 1.5rem;
+  }
+
+  .cover-meta {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+  .cover-meta span { color: var(--cream); }
+
+  .cover-right {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* SVG forest art */
+  .cover-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Decorative rule */
+  .cover-rule {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--sage), transparent);
+  }
+
+  /* ── INHOUDSOPGAVE ── */
+  .toc {
+    background: var(--parchment);
+    padding: 7rem 6rem;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .toc-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sage);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    align-self: start;
+    padding-top: 0.5rem;
+  }
+
+  .toc-entries { display: flex; flex-direction: column; gap: 0; }
+
+  .toc-entry {
+    display: grid;
+    grid-template-columns: 3rem 1fr auto;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid rgba(122,158,142,0.25);
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.2s;
+  }
+  .toc-entry:hover { color: var(--forest-light); }
+  .toc-entry:hover .toc-num { color: var(--gold); }
+
+  .toc-num {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.8rem;
+    color: var(--sage);
+    line-height: 1;
+  }
+
+  .toc-info {}
+  .toc-section {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 0.2rem;
+  }
+  .toc-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .toc-page {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    color: var(--sage);
+  }
+
+  /* ── SECTION WRAPPER ── */
+  .section {
+    padding: 8rem 6rem;
+    position: relative;
+  }
+
+  .section:nth-child(even) {
+    background: var(--parchment);
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+    margin-bottom: 5rem;
+    align-items: end;
+  }
+
+  .section-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .section-tag {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .section-number {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 6rem;
+    color: var(--sage-pale);
+    line-height: 1;
+    font-weight: 900;
+  }
+
+  .section-luk {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 2px;
+  }
+
+  .section-title-block {}
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 4vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--forest);
+  }
+  .section-title em {
+    font-style: italic;
+    color: var(--forest-light);
+  }
+  .section-intro {
+    margin-top: 1.5rem;
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    font-style: italic;
+    max-width: 42ch;
+  }
+
+  /* ── BODY TEXT ── */
+  .body-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .body-col.single { grid-template-columns: 1fr; max-width: 72ch; }
+  .body-col.wide { grid-template-columns: 2fr 1fr; }
+  .body-col.left-wide { grid-template-columns: 3fr 2fr; }
+
+  p {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    margin-bottom: 1.4em;
+  }
+
+  p:last-child { margin-bottom: 0; }
+
+  .lead {
+    font-size: 1.35rem;
+    font-weight: 300;
+    line-height: 1.65;
+    color: var(--ink);
+    font-style: italic;
+  }
+  .lead::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 0.8;
+    float: left;
+    margin-right: 0.12em;
+    color: var(--forest);
+  }
+
+  /* ── PULL QUOTE ── */
+  .pull-quote {
+    border-left: 4px solid var(--gold);
+    padding: 2rem 2.5rem;
+    margin: 3rem 0;
+    background: rgba(26,48,40,0.05);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .pull-quote blockquote {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.55rem;
+    line-height: 1.5;
+    color: var(--forest);
+    font-weight: 400;
+  }
+
+  .pull-quote cite {
+    display: block;
+    margin-top: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-style: normal;
+  }
+
+  /* ── HIGHLIGHT BOX ── */
+  .highlight-box {
+    background: var(--forest);
+    color: var(--cream);
+    padding: 3rem 3.5rem;
+    border-radius: 4px;
+    margin: 3rem 0;
+  }
+
+  .highlight-box .hb-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    margin-bottom: 1rem;
+  }
+
+  .highlight-box p {
+    color: var(--sage-pale);
+    font-size: 1rem;
+    margin-bottom: 0.9em;
+  }
+
+  .highlight-box .hb-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-style: italic;
+    color: var(--cream);
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin: 4rem 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--sage-pale);
+  }
+  .divider-icon {
+    color: var(--sage);
+    font-size: 1.2rem;
+  }
+
+  /* ── SIDEBAR ACCENT ── */
+  .sidebar-accent {
+    background: var(--forest);
+    padding: 3rem 2.5rem;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .sidebar-accent .sa-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .sidebar-accent .sa-item {
+    border-top: 1px solid rgba(122,158,142,0.25);
+    padding-top: 1.25rem;
+  }
+
+  .sidebar-accent .sa-item-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--cream);
+    margin-bottom: 0.4rem;
+  }
+
+  .sidebar-accent .sa-item p {
+    font-size: 0.88rem;
+    color: var(--sage-light);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* ── GROWTH STRIP ── */
+  .growth-strip {
+    background: var(--forest);
+    color: var(--cream);
+    padding: 5rem 6rem;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+  }
+
+  .growth-item {}
+  .growth-item .gi-num {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 3.5rem;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .growth-item .gi-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--sage-light);
+    margin-bottom: 0.75rem;
+  }
+  .growth-item p {
+    font-size: 0.92rem;
+    color: var(--sage-pale);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  /* ── ACTIVITIES GRID ── */
+  .activities-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin: 3rem 0;
+  }
+
+  .activity-card {
+    border: 1px solid rgba(122,158,142,0.3);
+    border-radius: 4px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .activity-card:hover { border-color: var(--gold); }
+
+  .activity-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--sage));
+  }
+
+  .ac-icon {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .ac-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--forest);
+    margin-bottom: 0.75rem;
+  }
+
+  .activity-card p {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  /* ── COVER LETTER / NAWOORD ── */
+  .nawoord {
+    background: var(--forest);
+    color: var(--cream);
+    padding: 9rem 6rem;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 6rem;
+    align-items: center;
+  }
+
+  .nawoord-left {}
+  .nawoord-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 2rem;
+  }
+  .nawoord-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    line-height: 1.1;
+    color: var(--cream);
+    margin-bottom: 2rem;
+  }
+  .nawoord-sig {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 2rem;
+    color: var(--gold);
+  }
+
+  .nawoord-right p {
+    color: var(--sage-pale);
+    font-size: 1.1rem;
+    line-height: 1.85;
+    margin-bottom: 1.4em;
+  }
+  .nawoord-right p:last-child { margin-bottom: 0; }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: var(--sage);
+    padding: 3rem 6rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  footer .footer-name {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--cream);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  /* ── DECORATIVE SVG ── */
+  .deco-svg {
+    position: absolute;
+    opacity: 0.08;
+    pointer-events: none;
+  }
+
+  /* ── SECTION VISUAL BANNER ── */
+  .section-visual {
+    width: 100%;
+    height: 200px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 3rem;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav ul { display: none; }
+    nav { padding: 0 1.5rem; }
+
+    .cover {
+      grid-template-columns: 1fr;
+      min-height: auto;
+    }
+    .cover-left {
+      padding: 7rem 2rem 3rem;
+    }
+    .cover-right { height: 45vw; }
+
+    .toc {
+      grid-template-columns: 1fr;
+      padding: 4rem 2rem;
+    }
+    .toc-label { writing-mode: horizontal-tb; transform: none; }
+
+    .section {
+      padding: 5rem 2rem;
+    }
+
+    .section-header {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .section-number { font-size: 4rem; }
+
+    .body-col,
+    .body-col.wide,
+    .body-col.left-wide {
+      grid-template-columns: 1fr;
+    }
+
+    .growth-strip {
+      grid-template-columns: 1fr;
+      padding: 4rem 2rem;
+    }
+
+    .activities-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .nawoord {
+      grid-template-columns: 1fr;
+      padding: 5rem 2rem;
+      gap: 3rem;
+    }
+
+    footer {
+      flex-direction: column;
+      gap: 1rem;
+      padding: 2rem;
+      text-align: center;
+    }
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    @page {
+      size: A4;
+      margin: 15mm 15mm 20mm;
+    }
+
+    nav { display: none; }
+
+    body {
+      font-size: 10pt;
+      background: white;
+    }
+
+    .cover {
+      page-break-after: always;
+      min-height: auto;
+      background: #1a3028 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .section { padding: 2rem 0; }
+    .section:nth-child(even) { background: #f5f0e8 !important; }
+
+    .growth-strip {
+      background: #1a3028 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .nawoord {
+      background: #1a3028 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    h1, h2 { page-break-after: avoid; }
+    p, .pull-quote { page-break-inside: avoid; }
+
+    .body-col { grid-template-columns: 1fr 1fr; }
+    .section-header { grid-template-columns: 1fr 2fr; }
+
+    .toc { background: #ede6d6 !important; }
+
+    footer {
+      background: #1c1c1a !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo">Jori van Lente</div>
+  <ul>
+    <li><a href="#visie">Visie</a></li>
+    <li><a href="#uitdragen">Uitdragen</a></li>
+    <li><a href="#ontwikkeling">Ontwikkeling</a></li>
+    <li><a href="#profilering">Profilering</a></li>
+    <li><a href="#nawoord">Nawoord</a></li>
+  </ul>
+</nav>
+
+<!-- COVER -->
+<section class="cover">
+  <div class="cover-left">
+    <div class="cover-issue">Afstudeerjaar 2024–2025 &nbsp;·&nbsp; HAN ALO Nijmegen &nbsp;·&nbsp; LUK 9 &amp; 10</div>
+    <h1 class="cover-title">
+      Go with<br>
+      <em>the Flow</em>
+    </h1>
+    <p class="cover-subtitle">Een dieseltje. Even inkomen, maar wel een doorzetter.</p>
+    <div class="cover-meta">
+      Professionele Identiteit<br>
+      <span>Jori van Lente</span>
+    </div>
+  </div>
+  <div class="cover-right">
+    <!-- Forest SVG Art -->
+    <svg class="cover-art" viewBox="0 0 600 900" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0f2218"/>
+          <stop offset="100%" stop-color="#234535"/>
+        </linearGradient>
+        <linearGradient id="treeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2d5944"/>
+          <stop offset="100%" stop-color="#1a3028"/>
+        </linearGradient>
+        <filter id="blur1">
+          <feGaussianBlur stdDeviation="2"/>
+        </filter>
+      </defs>
+      <!-- Sky -->
+      <rect width="600" height="900" fill="url(#skyGrad)"/>
+      <!-- Moon -->
+      <circle cx="420" cy="140" r="55" fill="#ede6d6" opacity="0.15"/>
+      <circle cx="440" cy="125" r="55" fill="#0f2218" opacity="0.9"/>
+      <!-- Stars -->
+      <circle cx="80" cy="80" r="1.5" fill="#d4e6dd" opacity="0.8"/>
+      <circle cx="150" cy="45" r="1" fill="#d4e6dd" opacity="0.6"/>
+      <circle cx="280" cy="90" r="2" fill="#d4e6dd" opacity="0.5"/>
+      <circle cx="490" cy="60" r="1.5" fill="#d4e6dd" opacity="0.7"/>
+      <circle cx="520" cy="200" r="1" fill="#d4e6dd" opacity="0.5"/>
+      <circle cx="60" cy="220" r="1" fill="#d4e6dd" opacity="0.4"/>
+      <circle cx="340" cy="40" r="1.5" fill="#d4e6dd" opacity="0.6"/>
+      <circle cx="200" cy="160" r="1" fill="#d4e6dd" opacity="0.5"/>
+      <!-- Background hills -->
+      <ellipse cx="300" cy="750" rx="500" ry="300" fill="#1a3028" opacity="0.5"/>
+      <!-- Trees far -->
+      <g opacity="0.4" filter="url(#blur1)">
+        <polygon points="50,600 80,400 110,600" fill="#2d5944"/>
+        <polygon points="80,620 120,380 160,620" fill="#234535"/>
+        <polygon points="150,610 185,430 220,610" fill="#2d5944"/>
+        <polygon points="440,590 475,420 510,590" fill="#2d5944"/>
+        <polygon points="490,610 530,400 570,610" fill="#234535"/>
+      </g>
+      <!-- Trees mid -->
+      <g opacity="0.7">
+        <polygon points="0,700 45,480 90,700" fill="#234535"/>
+        <polygon points="60,720 115,460 170,720" fill="#1a3028"/>
+        <polygon points="100,710 155,490 210,710" fill="#2d5944"/>
+        <polygon points="380,700 430,470 480,700" fill="#234535"/>
+        <polygon points="460,720 515,490 570,720" fill="#1a3028"/>
+        <polygon points="520,700 570,480 620,700" fill="#2d5944"/>
+      </g>
+      <!-- Trees near -->
+      <polygon points="-20,900 70,580 160,900" fill="#1a3028"/>
+      <polygon points="100,900 210,540 320,900" fill="#234535"/>
+      <polygon points="250,900 350,560 450,900" fill="#1a3028"/>
+      <polygon points="400,900 510,520 620,900" fill="#234535"/>
+      <!-- Ground -->
+      <rect x="0" y="820" width="600" height="80" fill="#0f2218"/>
+      <!-- Fireflies -->
+      <circle cx="190" cy="680" r="2" fill="#b8965a" opacity="0.9">
+        <animate attributeName="opacity" values="0.9;0.2;0.9" dur="2.3s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="370" cy="650" r="1.5" fill="#d4b07a" opacity="0.8">
+        <animate attributeName="opacity" values="0.8;0.15;0.8" dur="3.1s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="290" cy="700" r="2" fill="#b8965a" opacity="0.7">
+        <animate attributeName="opacity" values="0.7;0.1;0.7" dur="1.8s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="450" cy="670" r="1.5" fill="#d4b07a" opacity="0.9">
+        <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2.7s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Magazine label overlaid -->
+      <text x="300" y="340" font-family="Georgia, serif" font-style="italic" font-size="13" fill="#a8c5b5" opacity="0.6" text-anchor="middle">Professionele Identiteit</text>
+    </svg>
+  </div>
+  <div class="cover-rule"></div>
+</section>
+
+<!-- INHOUDSOPGAVE -->
+<section class="toc">
+  <div class="toc-label">Inhoud</div>
+  <div class="toc-entries">
+    <a class="toc-entry" href="#visie">
+      <span class="toc-num">01</span>
+      <div class="toc-info">
+        <div class="toc-section">LUK 9.1 — Visie ontwikkelen</div>
+        <div class="toc-title">Mijn Visie op Bewegen</div>
+      </div>
+      <span class="toc-page">→</span>
+    </a>
+    <a class="toc-entry" href="#uitdragen">
+      <span class="toc-num">02</span>
+      <div class="toc-info">
+        <div class="toc-section">LUK 9.2 — Visie uitdragen</div>
+        <div class="toc-title">Visie in de Praktijk</div>
+      </div>
+      <span class="toc-page">→</span>
+    </a>
+    <a class="toc-entry" href="#ontwikkeling">
+      <span class="toc-num">03</span>
+      <div class="toc-info">
+        <div class="toc-section">LUK 10.1 — Professioneel ontwikkelen</div>
+        <div class="toc-title">Groeien als Docent</div>
+      </div>
+      <span class="toc-page">→</span>
+    </a>
+    <a class="toc-entry" href="#profilering">
+      <span class="toc-num">04</span>
+      <div class="toc-info">
+        <div class="toc-section">LUK 10.2 — Profileren</div>
+        <div class="toc-title">Wie Ben Ik als Professional</div>
+      </div>
+      <span class="toc-page">→</span>
+    </a>
+    <a class="toc-entry" href="#nawoord">
+      <span class="toc-num">05</span>
+      <div class="toc-info">
+        <div class="toc-section">Persoonlijk</div>
+        <div class="toc-title">Nawoord</div>
+      </div>
+      <span class="toc-page">→</span>
+    </a>
+  </div>
+</section>
+
+<!-- SECTIE 1: VISIE OP BEWEGEN -->
+<section class="section" id="visie">
+  <!-- Deco -->
+  <svg class="deco-svg" style="top:-2rem;right:2rem;width:320px;" viewBox="0 0 300 300">
+    <circle cx="150" cy="150" r="140" fill="none" stroke="#7a9e8e" stroke-width="1"/>
+    <circle cx="150" cy="150" r="100" fill="none" stroke="#7a9e8e" stroke-width="0.5" stroke-dasharray="4 8"/>
+    <circle cx="150" cy="150" r="60" fill="none" stroke="#7a9e8e" stroke-width="0.5"/>
+  </svg>
+
+  <div class="section-header">
+    <div class="section-meta">
+      <div class="section-tag">Sectie 01</div>
+      <div class="section-number">01</div>
+      <div class="section-luk">LUK 9.1</div>
+    </div>
+    <div class="section-title-block">
+      <h2 class="section-title">Mijn Visie<br>op <em>Bewegen</em></h2>
+      <p class="section-intro">Over het belang van de waarom-vraag, bewegingsonderwijs als practicum, en een leven lang bewegen als perspectief.</p>
+    </div>
+  </div>
+
+  <div class="body-col left-wide">
+    <div>
+      <p class="lead">Bewegingsonderwijs is voor mij geen doel op zichzelf — het is een wondermiddel dat wacht om ontgrendeld te worden. De sleutel tot dat slot is één simpele vraag: waarom?</p>
+      <p>Mijn visie op het bewegingsonderwijs draait om het meenemen van de leerling in het verhaal achter de les. Te lang is de gymzaal een plek geweest waar bewogen werd zonder dat er een antwoord gegeven werd op de vraag die jongeren zichzelf stellen: wat heeft dit voor mij te betekenen? Sport is in mijn ogen altijd het middel — soms voor plezier, soms voor fysieke verbetering, soms voor sociale verbinding — maar de lading van dat middel mag veel explicieter benoemd worden.</p>
+      <p>Vanaf het basisonderwijs is de motivatie om deel te nemen aan gymles van nature hoog. Plezier drijft kinderen. Maar wat gebeurt er wanneer dat plezier op latere leeftijd afbrokkelt? Als we die kinderen van jongs af aan vertrouwd maken met alle motieven om te bewegen — het cognitieve, het sociale, het fysieke — bouwen we een fundament dat niet wankelt wanneer de pure speelvreugde plaatsmaakt voor adolescente twijfel.</p>
+
+      <div class="pull-quote">
+        <blockquote>Sport is altijd het middel. Wat varieert, is het doel. En het zijn de leerlingen die dat doel moeten begrijpen om het te omarmen.</blockquote>
+        <cite>Jori van Lente — Visie op bewegingsonderwijs</cite>
+      </div>
+
+      <p>In het voortgezet onderwijs ligt dan de kans om cognitief verder te verdiepen. Bewegingsonderwijs als een soort practicum: niet 'alleen maar bewegen', maar bewegen mét reflectie, mét verbinding aan lichaamsprocessen, mét een perspectief op een leven lang actief zijn. Twee gymlessen per week zijn onvoldoende als ze enkel bestaan uit ervaring zonder betekenis. Betekenis maken is de taak van de docent.</p>
+    </div>
+    <div>
+      <div class="highlight-box">
+        <div class="hb-label">Maatschappelijk perspectief</div>
+        <div class="hb-title">De veranderende leerling en de veranderende docent</div>
+        <p>In een wereld die minder gehoorzaam maar wel kritischer is geworden, is ook de rol van de docent fundamenteel verschoven. Gezag wordt niet meer vanzelfsprekend geaccepteerd — het wordt verdiend.</p>
+        <p>De overvloed aan prikkels, de druk van sociale media en de groeiende afstand tot autoriteit vragen om een andere aanpak. Intrinsieke motivatie werkt in dit tijdperk beter dan externe dwang. De docent die zijn leerlingen wil meekrijgen, móet kunnen verantwoorden waarom ze dit doen.</p>
+        <p>Dat maakt de waarom-vraag niet alleen een didactisch instrument, maar ook een ethische keuze: je behandelt leerlingen als denkende mensen met recht op betekenis.</p>
+      </div>
+
+      <div style="margin-top:2.5rem;">
+        <div class="section-tag" style="margin-bottom:1rem;">Persoonlijke beweegreden</div>
+        <p>De waarom-vraag stel ik ook aan mezelf. Waarom doe ik deze opleiding? Waarom maak ik nu deze keuze? Die zelfreflexiviteit heeft mij gevormd als docent. In de HBO-context kon ik de meerwaarde van sport altijd helder verwoorden — studenten kiezen bewust voor een sportopleiding. Maar in het VO ontbrak die vanzelfsprekendheid, en merkte ik dat ik de leerling niet altijd kon meenemen in de motivatie achter het curriculum. Die ervaring heeft mijn visie scherper gemaakt: transparantie over de bedoeling van onderwijs is geen luxe, het is een voorwaarde.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTIE 2: VISIE UITDRAGEN -->
+<section class="section" id="uitdragen">
+  <div class="section-header">
+    <div class="section-meta">
+      <div class="section-tag">Sectie 02</div>
+      <div class="section-number">02</div>
+      <div class="section-luk">LUK 9.2</div>
+    </div>
+    <div class="section-title-block">
+      <h2 class="section-title">Visie<br><em>in de Praktijk</em></h2>
+      <p class="section-intro">Hoe ik mijn overtuigingen meeneem in elke les — en welke spanning dat soms oplevert met de institutionele werkelijkheid.</p>
+    </div>
+  </div>
+
+  <div class="body-col">
+    <div>
+      <p class="lead">Een visie die je niet uitdraagt, is geen visie. Het is een mening die je voor jezelf houdt.</p>
+      <p>In de praktijk uit mijn visie zich het duidelijkst in hoe ik de waarom-vraag voorkom in plaats van beantwoord. De kunst is dat leerlingen en studenten de relevantie van wat we doen al begrijpen vóórdat ze ernaar vragen. Bij frisbee koppel ik een spelcircuit aan de naderende Koningsspelen, zodat studenten direct snappen waarom een divers spelcircuit met weinig materiaal waardevol is. Bij atletiek en turnen werken we structureel in tweetallen — niet enkel om te bewegen, maar om te observeren, te coachen en zo het eigen didactisch vermogen te versterken.</p>
+      <p>In de theorievakken doe ik hetzelfde: biomechanica wordt pas echt begrijpelijk als je hem terugziet in een atletiekbeweging. Ik geef dezelfde klas zowel atletiek als biomechanica, wat mij de unieke positie geeft om de brug tussen theorie en praktijk levend te houden. Dat is geen toeval — dat is bewuste didactische keuze.</p>
+    </div>
+    <div>
+      <p>De onderwijsvernieuwingen aan de HAN ALO sluiten steeds dichter aan bij mijn eigen missie. Minder nadruk op de perfecte motorische uitvoering, meer ruimte voor beweegoplossingen. Waarom moet een lay-up het enige geldige antwoord zijn als er meerdere wegen naar de basket leiden? Die verschuiving in denken geeft mij ook de ruimte om mijn stem te laten horen in teamoverleggen, waar ik steeds actiever bijdraag aan hoe we studenten meenemen in de processen die wij als docenten doorlopen.</p>
+
+      <div class="pull-quote">
+        <blockquote>De vraag 'waarom moeten we deze theorie kennen?' veranderde in 'hé, zo werkt dat dus.' Dat moment is goud waard.</blockquote>
+        <cite>Praktijkervaring — Biomechanica in de praktijk</cite>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"><span class="divider-icon">✦</span></div>
+
+  <!-- Praktijkvoorbeeld prominent -->
+  <div class="body-col wide">
+    <div>
+      <div class="section-tag" style="margin-bottom:1rem;">Betekenisvol praktijkvoorbeeld</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1.8rem;color:var(--forest);margin-bottom:1.5rem;line-height:1.2;">Van theorie naar praktijk — of juist andersom?</h3>
+      <p>In de OWE 'Biomechanica in de praktijk' ontdekte ik een cruciaal inzicht: soms moet je de route omdraaien. Na twee lessen die de stof heldere maar de studenten niet wérkelijk meekroegen, koos ik bewust voor een andere aanpak. In plaats van theorie presenteren en dan oefenen, begon ik met de beweging zelf — en ploosde vervolgens samen met de studenten de theorie eruit.</p>
+      <p>Het kwartje viel. Niet omdat de stof veranderd was, maar omdat de volgorde de betekenis ontsloot. De zelfstudieopdrachten werden geen huiswerk meer maar een levend gesprek in de gymzaal. Studenten gingen niet langer op zoek naar het antwoord dat ik wilde horen — ze ontdekten zelf waarom de theorie relevant was.</p>
+      <p>Dat is de essentie van mijn visie in actie: ik wilde de waarom-vraag voor zijn. En dat lukte.</p>
+    </div>
+    <div>
+      <div class="sidebar-accent">
+        <div class="sa-label">Spanning in de praktijk</div>
+        <div class="sa-item">
+          <div class="sa-item-title">Presentieplicht</div>
+          <p>Ik geloof in vertrouwen als startpunt, niet als beloning. Studenten die ziek naar de les komen vanwege aanwezigheidseisen leren niet beter — ze herstellen alleen slechter. Mijn waarde 'vertrouwen tot het vertrouwen gebroken wordt' staat op gespannen voet met een systeem dat ruimte geeft op basis van controle.</p>
+        </div>
+        <div class="sa-item">
+          <div class="sa-item-title">Vaste beoordelingsmomenten</div>
+          <p>Presteren op één vastgesteld moment — ook als je geblesseerd bent — is een tegenspraak met wat we studenten over duurzaam bewegen leren. Ik kijk met interesse hoe de geplande versoepeling uitpakt, want ik sta er achter.</p>
+        </div>
+        <div class="sa-item">
+          <div class="sa-item-title">Tegenstrijdigheid als eerlijkheid</div>
+          <p>Ik noem deze spanningen niet als klacht, maar als verantwoording. Een docent die zijn normen niet kan benoemen, kan ze ook niet uitdragen.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTIE 3: GROEI ALS DOCENT -->
+<section class="section" id="ontwikkeling">
+  <svg class="deco-svg" style="bottom:2rem;left:-2rem;width:280px;" viewBox="0 0 300 300">
+    <polygon points="150,20 280,270 20,270" fill="none" stroke="#7a9e8e" stroke-width="1"/>
+    <polygon points="150,60 250,250 50,250" fill="none" stroke="#7a9e8e" stroke-width="0.5"/>
+    <polygon points="150,100 220,230 80,230" fill="none" stroke="#7a9e8e" stroke-width="0.5" stroke-dasharray="3 6"/>
+  </svg>
+
+  <div class="section-header">
+    <div class="section-meta">
+      <div class="section-tag">Sectie 03</div>
+      <div class="section-number">03</div>
+      <div class="section-luk">LUK 10.1</div>
+    </div>
+    <div class="section-title-block">
+      <h2 class="section-title">Groeien<br>als <em>Docent</em></h2>
+      <p class="section-intro">Een jaar van systematisch uitproberen, feedback ophalen en ontdekken dat de beste ik ook de meest ontspannen ik is.</p>
+    </div>
+  </div>
+
+  <div class="body-col">
+    <div>
+      <p class="lead">Aan het begin van het jaar wilde ik bewijzen dat ik er stond. Aan het eind leerde ik dat standing er al was — ik hoefde er alleen maar in te vertrouwen.</p>
+      <p>Als LIO-docent aan de HAN ALO gaf ik les aan eerste- en tweedejaars studenten in uiteenlopende contexten: van theoretische onderzoeksbegeleiding tot turnen, circus en diverse spelvormen. De eerste maanden draaide alles om methodische controle — de les moest strak staan, de stof moest kloppen, ik moest serieus genomen worden. Dat lukte. Maar tegelijk merkte ik dat ik vanuit die focus te weinig ruimte had om écht aanwezig te zijn voor de individuele student.</p>
+      <p>Twee ontwikkeldoelen stonden centraal: persoonlijk contact opbouwen met de groep, en individuele begeleiding verdiepen. Beide waren al terugkerende feedbackpunten uit eerdere stageperiodes — het feit dat ze wéér terugkwamen, was voor mij de bevestiging dat ik hier serieus mee aan de slag moest.</p>
+    </div>
+    <div>
+      <p>De strategie die ik koos was niet één grote interventie, maar een serie van bewuste kleine keuzes. Bij turnen sloot ik een weddenschap met mezelf: alle namen leren vóór de derde les. Door de zaal fysiek in te delen in drie vakken — jongleren, balanceren en acrobatiek — en systematisch door de zaal te lopen, zorgde ik ervoor dat iedere student in iedere les persoonlijk aangesproken werd. Gekleurde post-its aan het begin van periodes gaven me zicht op wat studenten verwachtten en nodig hadden.</p>
+      <p>Gaandeweg het jaar verschoof de feedback die ik terugkreeg. Waar het aanvankelijk ging over de methodiek — 'leuke oefeningen' — begonnen studenten te beschrijven dat ze zich gezien en ondersteund voelden. Dat is de verschuiving die ik wilde maken. En ik kan eerlijk zeggen: het is gelukt, ook al voel ik dat de individuele begeleiding nog steeds een groeidomein is.</p>
+
+      <div class="pull-quote">
+        <blockquote>Rust in mijn hoofd is geen luxe. Het is de voorwaarde om ruimte over te houden voor de ander.</blockquote>
+        <cite>Persoonlijk inzicht — afstudeerjaar</cite>
+      </div>
+    </div>
+  </div>
+
+  <!-- Groei-highlights strip -->
+  <div class="growth-strip" style="margin: 4rem -6rem; padding: 4rem 6rem; border-radius:0;">
+    <div class="growth-item">
+      <div class="gi-num">→</div>
+      <div class="gi-title">Methodische rust</div>
+      <p>Door de lesstructuur te systematiseren (één warming-up, drie kernen) maakte ik cognitieve ruimte vrij. Wanneer de basis staat, kan ik mijn aandacht verplaatsen naar de student.</p>
+    </div>
+    <div class="growth-item">
+      <div class="gi-num">→</div>
+      <div class="gi-title">Relatie als vak</div>
+      <p>Persoonlijke gesprekjes, namenkennis en actief ingaan op studentfeedback — wat in het begin geforceerd voelde, werd gedurende het jaar steeds meer mijn eigen stijl.</p>
+    </div>
+    <div class="growth-item">
+      <div class="gi-num">→</div>
+      <div class="gi-title">Bewust genieten</div>
+      <p>Het einddoel van dit jaar: minder druk op de ontwikkelpunten, meer ruimte voor plezier. Want enthousiasme laat je zien — en een goede les begint met een docent die zelf blij is om er te staan.</p>
+    </div>
+  </div>
+
+  <div class="body-col" style="margin-top:4rem;">
+    <div>
+      <div class="section-tag" style="margin-bottom:1rem;">Teamontwikkeling</div>
+      <p>In het team van de HAN ALO heb ik mijn eigen patroon gevolgd: niet te vroeg van de daken schreeuwen, hard werken om jezelf te bewijzen, en dan geleidelijk je profiel scherpen. Dat heeft tijd gekost, maar ik herken in dit jaar dezelfde dynamiek als in eerdere nieuwe contexten — met het verschil dat ik het nu bewuster doe en er meer van geniet. Deelname aan de SBU-COL overleggen rondom onderwijsvernieuwing heeft mij verder de kans gegeven om niet alleen mee te denken, maar ook initiatief te nemen.</p>
+    </div>
+    <div>
+      <div class="section-tag" style="margin-bottom:1rem;">Het amicaal-autoritair spectrum</div>
+      <p>Eén van de scherpste lessen van dit jaar zit in de balans tussen nabijheid en structuur. Door bewust naar de amicale kant te bewegen, heb ik een sterke verbinding opgebouwd. Maar ik heb ook gemerkt dat dit soms ten koste ging van consequentie. Voor de komende periode wil ik de touwtjes eerder strak zetten — niet om afstand te creëren, maar om daarna des te meer te kunnen vieren. Beginnen met duidelijkheid maakt ruimte voor vrijheid; andersom werkt minder goed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTIE 4: PROFILERING -->
+<section class="section" id="profilering">
+  <div class="section-header">
+    <div class="section-meta">
+      <div class="section-tag">Sectie 04</div>
+      <div class="section-number">04</div>
+      <div class="section-luk">LUK 10.2</div>
+    </div>
+    <div class="section-title-block">
+      <h2 class="section-title">Wie Ben Ik<br>als <em>Professional</em></h2>
+      <p class="section-intro">Talenten, toekomstvisie en de activiteiten waarmee ik dit jaar mijn professionele identiteit verder heb uitgebouwd.</p>
+    </div>
+  </div>
+
+  <div class="body-col left-wide">
+    <div>
+      <p class="lead">Ik zie mezelf niet als gymdocent. Ik zie mezelf als sport- en bewegingsexpert — iemand die leidt, onderzoekt, organiseert en verbindt.</p>
+      <p>De diversiteit in rollen die ik dit jaar mocht vervullen heeft mij bevestigd waar mijn energie vandaan komt: niet uit het eenzame staan in een gymzaal, maar uit de wisselwerking met collega's, studenten, ouders en andere stakeholders. Mijn talenten als werknemer — inzet, flexibiliteit en oplossend vermogen — komen het beste tot hun recht in een omgeving die die diversiteit biedt. Als docent zelf ben ik sterk in verbinding leggen, structuur brengen en enthousiasme overdragen.</p>
+      <p>Mijn voorkeur voor de doelgroep jongvolwassenen heeft zich dit jaar verder uitgekristalliseerd. De mogelijkheid om cognitief dieper te gaan, de gelijkwaardiger relatie, en de directheid van het gesprek — dat is waar ik het best gedij. Een MBO-context met een sport-gerelateerd profiel past daarbij het best bij wie ik nu ben.</p>
+
+      <div class="pull-quote">
+        <blockquote>Ik zie mijzelf niet tot mijn pensioen in de gymzaal staan. En dat is geen beperking — dat is ambitie.</blockquote>
+        <cite>Toekomstvisie — Jori van Lente</cite>
+      </div>
+
+      <p>Wat de exacte route wordt, is onzeker — en dat is oké. Of het VO, het MBO of misschien ooit het HBO wordt, ik weet dat ik ambitieus ben en me zal blijven ontwikkelen. Teamleider, directeur, een grotere organisatie — de mogelijkheden zijn er. Eerst maar eens de volgende stap zetten: solliciteren, netwerk inzetten, en de kans grijpen die bij me past. De rest volgt. Hopelijk ergens met een lekker zonnetje en een verfrissend biertje erbij.</p>
+    </div>
+    <div>
+      <div class="highlight-box">
+        <div class="hb-label">Talenten &amp; ontwikkelpunten</div>
+        <div class="hb-title">Sterk in verbinding,<br>groeiend in consequentie</div>
+        <p><strong style="color:var(--sage-light);">Talenten:</strong> Inzet en doorzettingsvermogen · Flexibiliteit in nieuwe contexten · Enthousiasme dat aansteekt · Organisatorisch vermogen · Verbinding leggen met diverse doelgroepen · Helder kunnen communiceren over visie en didactiek</p>
+        <p><strong style="color:var(--sage-light);">Ontwikkelpunten:</strong> Individuele begeleiding verder verdiepen · Consequent handelen wanneer studenten te veel ruimte krijgen · Meer uren in het onderwijs om methodisch vertrouwen op te bouwen en ruimte te creëren voor persoonlijke begeleiding</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"><span class="divider-icon">✦</span></div>
+
+  <div class="section-tag" style="margin-bottom:2rem;">Profileringsactiviteiten dit jaar</div>
+
+  <div class="activities-grid">
+    <div class="activity-card">
+      <div class="ac-icon">⚽</div>
+      <div class="ac-title">Hoofd Technische Commissie Jeugd</div>
+      <p>Gesprekken met alle jeugdtrainers, beleidsontwikkeling, trainershandleiding en seizoensgebonden huddles over positief coachen, groepsdynamica en casuïstiek. Leiderschap in een vrijwilligerscontext.</p>
+    </div>
+    <div class="activity-card">
+      <div class="ac-icon">❤️</div>
+      <div class="ac-title">BLS-cursus</div>
+      <p>Succesvol afgeronde herhaling van Basic Life Support. Hernieuwd vertrouwen in adequaat handelen bij acute situaties — en een herinnering aan het belang van regelmatige professionele scholing.</p>
+    </div>
+    <div class="activity-card">
+      <div class="ac-icon">🎓</div>
+      <div class="ac-title">Open Dag &amp; Proefstudeerdagen</div>
+      <p>Twee keer de opleiding vertegenwoordigd voor aanstaande studenten en ouders. Practicumles verzorgd voor scholieren — flexibel ingespeeld op wisselende groepsgrootte en lestijd.</p>
+    </div>
+    <div class="activity-card">
+      <div class="ac-icon">🔬</div>
+      <div class="ac-title">SBU-COL Onderwijsvernieuwing</div>
+      <p>Actief meegedacht aan de ontwikkeling van vernieuwde praktijklessen voor het curriculum 2026/2027. Van luisterend oor naar actieve inbreng — inclusief het op me nemen van eigen verantwoordelijkheden.</p>
+    </div>
+    <div class="activity-card">
+      <div class="ac-icon">💡</div>
+      <div class="ac-title">Masterclass TGfU</div>
+      <p>Teaching Games for Understanding gedemonstreerd voor medestudenten én voor collega's tijdens een sprintmiddag. Visie overtuigend en praktijkgericht gebracht — positieve respons.</p>
+    </div>
+    <div class="activity-card">
+      <div class="ac-icon">🌐</div>
+      <div class="ac-title">Netwerkdag ALO Nederland</div>
+      <p>Aanwezig bij de landelijke ALO-bijeenkomst in Zwolle. Inspiratie opgedaan uit de diversiteit van aanpakken van verschillende locaties. Professionele verbinding buiten de eigen bubbel.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:3rem;">
+    <div class="highlight-box">
+      <div class="hb-label">TPI — Perspectieven Profiel</div>
+      <div class="hb-title">Nurturing: begeleiding van het leerproces centraal</div>
+      <p>Tijdens een studiedag rondom sport en bewegen maakte ik kennis met het Teaching Perspectives Inventory. De uitkomst — een sterk nurturing-profiel — verraste me niet, maar bevestigde wel wat ik al ervoer. Ik zie leren als een gezamenlijk proces en hecht minder waarde aan pure kennisoverdracht. Dat zit diep in mijn manier van werken, van de post-it-methode tot de omgekeerde didactiek in biomechanica.</p>
+    </div>
+  </div>
+</section>
+
+<!-- NAWOORD -->
+<section class="nawoord" id="nawoord">
+  <div class="nawoord-left">
+    <div class="nawoord-label">Nawoord</div>
+    <h2 class="nawoord-title">Bedankt voor de ruimte om mezelf te zijn</h2>
+    <div class="nawoord-sig">— Jori van Lente</div>
+  </div>
+  <div class="nawoord-right">
+    <p>Dit is geen schoolopdracht. Althans, niet alleen. Dit is een spiegel die ik mezelf het afgelopen jaar heb voorgehouden, en de reflectie die ik zie stelt me tevreden — niet omdat alles perfect is verlopen, maar omdat ik weet wat ik heb geleerd en waar ik nog mag groeien.</p>
+    <p>Ik heb dit jaar regelmatig gehoord dat mijn reflecties concreter mochten. En ik snap dat volledig in de context van projectplannen, adviesdocumenten en theoretische producten — en ik ben dankbaar voor die feedback, want het heeft mijn kritische blik aangescherpt. Maar persoonlijk ben ik lekker abstract. Als ik zeg dat ik charismatischer ben geworden, meer plezier ervaar en meer initiatief neem, dan weet ik precies wat ik daarmee bedoel. En het antwoord is: ja. Dat is gelukt.</p>
+    <p>Een dieseltje — het klopt. Ik heb even nodig om op gang te komen, in een les, in een team, in een schooljaar. Maar als ik eenmaal loop, dan loop ik door. Dat is geen tekortkoming. Dat is wie ik ben.</p>
+    <p>Bedankt aan iedereen die mij dit jaar ruimte, vertrouwen en eerlijke feedback heeft gegeven. Ik ben er klaar voor.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-name">Jori van Lente</div>
+  <div>HAN ALO Nijmegen &nbsp;·&nbsp; Afstudeerjaar 2024–2025</div>
+  <div>Professionele Identiteit — LUK 9 &amp; 10</div>
+</footer>
+
+</body>
+</html>
